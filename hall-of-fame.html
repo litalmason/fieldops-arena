@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Dispatch Rush · Arena — live players and the Hall of Fame." />
+  <title>Hall of Fame · Dispatch Rush Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg:#07111f; --panel:rgba(16,31,51,.9); --text:#f5f9ff; --muted:#a9bbcf;
+      --cyan:#30d9e8; --purple:#aa7cff; --amber:#ffcf4a; --green:#57e39b; --red:#ff6b7d;
+      --border:rgba(255,255,255,.12); --shadow:0 24px 80px rgba(0,0,0,.4);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(48,217,232,.18), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(170,124,255,.18), transparent 30%),
+        linear-gradient(150deg,#06101c,#0b1728 55%,#081321);
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    a { color:inherit; }
+    .shell { width:min(1080px, calc(100% - 26px)); margin:0 auto; padding:20px 0 46px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:-.02em; font-size:.98rem; }
+    .brand-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-size:1.2rem; background:linear-gradient(135deg,var(--cyan),var(--purple)); box-shadow:0 10px 28px rgba(48,217,232,.28); }
+    .brand small { display:block; color:var(--muted); font-weight:700; font-size:.7rem; letter-spacing:.16em; }
+    .back { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,.05); font-weight:800; font-size:.86rem; text-decoration:none; transition:filter .15s; }
+    .back:hover { filter:brightness(1.2); }
+
+    .head { text-align:center; margin:8px 0 26px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--cyan); font-size:.82rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px; }
+    h1 { font-size:clamp(2.2rem,6vw,3.6rem); line-height:1; letter-spacing:-.05em; margin:0; font-weight:900; }
+    h1 .grad { background:linear-gradient(120deg,var(--cyan),var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .mode-note { color:var(--muted); font-size:.82rem; margin-top:12px; }
+
+    .grid { display:grid; grid-template-columns:.82fr 1.18fr; gap:18px; align-items:start; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow); backdrop-filter:blur(16px); overflow:hidden; }
+    .card-h { display:flex; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid var(--border); font-weight:900; letter-spacing:-.01em; }
+    .card-h .count { margin-left:auto; color:var(--muted); font-weight:800; font-size:.85rem; }
+    .live-dot { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(87,227,155,.6); animation:pulse 1.8s ease-out infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(87,227,155,.55)} 70%{box-shadow:0 0 0 9px rgba(87,227,155,0)} 100%{box-shadow:0 0 0 0 rgba(87,227,155,0)} }
+    .local .live-dot { background:var(--amber); animation:none; }
+
+    /* players */
+    .players { padding:10px 12px; display:flex; flex-direction:column; gap:8px; min-height:120px; }
+    .player { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid var(--border); animation:slidein .3s ease; }
+    @keyframes slidein { from{opacity:0; transform:translateY(6px)} }
+    .avatar { width:36px; height:36px; border-radius:11px; flex:0 0 auto; display:grid; place-items:center; font-weight:900; color:#04121c; font-size:.95rem; background:linear-gradient(135deg,var(--cyan),var(--purple)); }
+    .player .nm { font-weight:800; }
+    .player .st { margin-left:auto; font-size:.74rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--green); display:inline-flex; align-items:center; gap:6px; }
+    .player .st .live-dot { width:8px; height:8px; }
+    .empty { color:var(--muted); text-align:center; padding:28px 10px; font-size:.92rem; }
+
+    /* leaderboard */
+    .lb { padding:8px 10px; }
+    .row { display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; }
+    .row + .row { margin-top:4px; }
+    .row.h { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; font-weight:800; padding:6px 14px; }
+    .row.item:nth-child(even) { background:rgba(255,255,255,.03); }
+    .rank { font-weight:900; font-size:1.05rem; color:var(--muted); text-align:center; }
+    .row.top1 .rank { color:var(--amber); } .row.top2 .rank { color:#d6def0; } .row.top3 .rank { color:#e0a46a; }
+    .row.item .who { font-weight:800; display:flex; align-items:center; gap:10px; min-width:0; }
+    .who .avatar { width:30px; height:30px; border-radius:9px; font-size:.82rem; }
+    .who .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sc { display:flex; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
+    .sc .pts { font-weight:900; font-size:1.1rem; line-height:1; font-variant-numeric:tabular-nums; }
+    .sc .sub { color:var(--muted); font-size:.72rem; font-weight:700; line-height:1; }
+    .medal { font-size:1.05rem; }
+
+    @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark">⌁</span>
+        <span>AT&amp;T Israel<small>FIELD OPS · ENGINEERING</small></span>
+      </div>
+      <a class="back" href="index.html">← Back to the game</a>
+    </div>
+
+    <div class="head">
+      <div class="eyebrow">Dispatch Rush · Arena</div>
+      <h1>🏆 <span class="grad">Hall of Fame</span></h1>
+      <div class="mode-note" id="modeNote"></div>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="liveCard">
+        <div class="card-h"><span class="live-dot"></span> Playing now <span class="count" id="playingCount">0</span></div>
+        <div class="players" id="players">
+          <div class="empty" id="playersEmpty">No one is on the board right now.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h">🏅 Top scores <span class="count" id="lbCount"></span></div>
+        <div class="lb" id="lb">
+          <div class="row h"><span>#</span><span>Player</span><span style="text-align:right">Score</span></div>
+          <div class="empty" id="lbEmpty">No scores yet — be the first to make the board.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script type="module">
+  import { joinPresence, fetchLeaderboard, onLeaderboardChange, isLive, cleanName } from "./arena.js";
+
+  const modeNote = document.getElementById("modeNote");
+  const liveCard = document.getElementById("liveCard");
+  const playersEl = document.getElementById("players");
+  const playersEmpty = document.getElementById("playersEmpty");
+  const playingCount = document.getElementById("playingCount");
+  const lbEl = document.getElementById("lb");
+  const lbEmpty = document.getElementById("lbEmpty");
+  const lbCount = document.getElementById("lbCount");
+
+  if (!isLive()) {
+    liveCard.classList.add("local");
+    modeNote.textContent = "Local preview — add your Supabase keys in config.js for a shared, live board.";
+  } else {
+    modeNote.textContent = "Live · updates in real time as people play.";
+  }
+
+  const initials = (n) => cleanName(n).split(" ").map(w => w[0]).join("").slice(0,2).toUpperCase() || "?";
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  /* ---- Live players (join as a silent watcher) ---- */
+  function renderPlayers(players) {
+    const active = players
+      .filter(p => p.status === "playing" || p.status === "finished")
+      .sort((a,b) => (a.joined_at||0) - (b.joined_at||0));
+    playingCount.textContent = String(active.filter(p => p.status === "playing").length);
+    if (!active.length) { playersEmpty.style.display = ""; 
+      [...playersEl.querySelectorAll(".player")].forEach(n => n.remove()); return; }
+    playersEmpty.style.display = "none";
+    playersEl.querySelectorAll(".player").forEach(n => n.remove());
+    for (const p of active) {
+      const isPlaying = p.status === "playing";
+      const div = document.createElement("div");
+      div.className = "player";
+      div.innerHTML = `<div class="avatar">${esc(initials(p.name))}</div>
+        <span class="nm">${esc(cleanName(p.name) || "Anonymous")}</span>
+        <span class="st">${isPlaying ? '<span class="live-dot"></span>Playing' : `Scored ${p.score|0}`}</span>`;
+      playersEl.appendChild(div);
+    }
+  }
+
+  joinPresence({ name: "spectator", status: "watching", joined_at: Date.now() }, renderPlayers)
+    .catch(e => console.warn("[arena] presence:", e));
+
+  /* ---- Leaderboard ---- */
+  async function renderLeaderboard() {
+    let rows = [];
+    try { rows = await fetchLeaderboard(); } catch (e) { console.warn(e); }
+    lbEl.querySelectorAll(".row.item").forEach(n => n.remove());
+    if (!rows.length) { lbEmpty.style.display = ""; lbCount.textContent = ""; return; }
+    lbEmpty.style.display = "none";
+    lbCount.textContent = rows.length + (rows.length === 1 ? " player" : " players");
+    const medals = ["🥇","🥈","🥉"];
+    rows.forEach((r, i) => {
+      const row = document.createElement("div");
+      row.className = "row item" + (i < 3 ? " top" + (i+1) : "");
+      row.innerHTML = `
+        <span class="rank">${i < 3 ? `<span class="medal">${medals[i]}</span>` : (i+1)}</span>
+        <span class="who"><span class="avatar">${esc(initials(r.name))}</span><span class="nm">${esc(r.name)}</span></span>
+        <span class="sc"><span class="pts">${r.score|0}</span><span class="sub">${(r.efficiency|0)}% eff · ${(r.jobs|0)} jobs</span></span>`;
+      lbEl.appendChild(row);
+    });
+  }
+  renderLeaderboard();
+
+  // Refresh instantly on new scores (live) + a slow poll as a safety net.
+  onLeaderboardChange(renderLeaderboard).catch(() => {});
+  setInterval(renderLeaderboard, 20000);
+</script>
+</body>
+</html>
